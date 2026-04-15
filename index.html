@@ -1,0 +1,851 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>小学中高年级生字学习乐园</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Comic Sans MS', '微软雅黑', cursive, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 50%, #ffeaa7 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            color: #e74c3c;
+            font-size: 2.5em;
+            text-shadow: 3px 3px 0 #fff, 4px 4px 0 #f39c12;
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .mode-selector {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .mode-btn {
+            padding: 20px 40px;
+            font-size: 1.3em;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: bold;
+            box-shadow: 0 6px 0 rgba(0,0,0,0.2);
+            min-width: 160px;
+            position: relative;
+            z-index: 10;
+        }
+
+        .mode-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 9px 0 rgba(0,0,0,0.2);
+        }
+
+        .mode-btn:active {
+            transform: translateY(3px);
+            box-shadow: 0 3px 0 rgba(0,0,0,0.2);
+        }
+
+        .mode-btn.active {
+            transform: scale(1.1);
+        }
+
+        .preview-mode {
+            background: linear-gradient(45deg, #ff6b6b, #ee5a24);
+            color: white;
+        }
+
+        .learn-mode {
+            background: linear-gradient(45deg, #4ecdc4, #44a08d);
+            color: white;
+        }
+
+        .practice-mode {
+            background: linear-gradient(45deg, #a29bfe, #6c5ce7);
+            color: white;
+        }
+
+        .card {
+            background: white;
+            border-radius: 30px;
+            padding: 40px;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.15);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,182,193,0.3) 0%, transparent 70%);
+            animation: rotate 20s linear infinite;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .card > * {
+            position: relative;
+            z-index: 1;
+        }
+
+        @keyframes rotate {
+            100% { transform: rotate(360deg); }
+        }
+
+        .char-display {
+            font-size: 8em;
+            text-align: center;
+            color: #2c3e50;
+            text-shadow: 4px 4px 0 #f1c40f;
+            margin: 20px 0;
+            position: relative;
+            z-index: 1;
+        }
+
+        .section-title {
+            font-size: 1.5em;
+            color: #e74c3c;
+            margin: 20px 0 15px;
+            text-align: center;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .option-btn {
+            padding: 20px;
+            font-size: 1.4em;
+            border: 4px solid #ddd;
+            border-radius: 20px;
+            background: white;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: bold;
+            color: #2c3e50;
+            position: relative;
+            z-index: 10;
+        }
+
+        .option-btn:hover {
+            border-color: #3498db;
+            background: #ebf5fb;
+            transform: scale(1.05);
+        }
+
+        .option-btn.correct {
+            border-color: #27ae60;
+            background: #d5f5e3;
+            color: #27ae60;
+            animation: pulse 0.5s;
+        }
+
+        .option-btn.wrong {
+            border-color: #e74c3c;
+            background: #fadbd8;
+            color: #e74c3c;
+            animation: shake 0.5s;
+        }
+
+        .option-btn.disabled {
+            pointer-events: none;
+            opacity: 0.7;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+
+        .success-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .success-content {
+            background: white;
+            padding: 50px;
+            border-radius: 30px;
+            text-align: center;
+            animation: popIn 0.5s;
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .success-content h2 {
+            font-size: 3em;
+            color: #27ae60;
+            margin-bottom: 20px;
+        }
+
+        .stars {
+            font-size: 4em;
+            margin: 20px 0;
+            animation: twinkle 1s infinite;
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .next-btn, .action-btn {
+            padding: 20px 50px;
+            font-size: 1.3em;
+            border: none;
+            border-radius: 30px;
+            cursor: pointer;
+            background: linear-gradient(45deg, #f39c12, #e74c3c);
+            color: white;
+            font-weight: bold;
+            box-shadow: 0 6px 0 #c0392b;
+            transition: all 0.3s;
+            display: block;
+            margin: 30px auto 0;
+            position: relative;
+            z-index: 10;
+        }
+
+        .next-btn:hover, .action-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 9px 0 #c0392b;
+        }
+
+        .next-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .learn-info {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 20px;
+            margin: 20px 0;
+        }
+
+        .info-row {
+            display: flex;
+            justify-content: space-around;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .info-item {
+            text-align: center;
+            background: rgba(255,255,255,0.2);
+            padding: 15px 25px;
+            border-radius: 15px;
+            min-width: 120px;
+        }
+
+        .info-label {
+            font-size: 1em;
+            opacity: 0.9;
+        }
+
+        .info-value {
+            font-size: 1.8em;
+            font-weight: bold;
+        }
+
+        .words-list {
+            background: rgba(255,255,255,0.15);
+            padding: 20px;
+            border-radius: 15px;
+        }
+
+        .word-item {
+            padding: 10px 0;
+            border-bottom: 1px dashed rgba(255,255,255,0.3);
+        }
+
+        .word-item:last-child {
+            border-bottom: none;
+        }
+
+        .word-main {
+            font-size: 1.5em;
+            font-weight: bold;
+        }
+
+        .word-desc {
+            font-size: 1em;
+            opacity: 0.9;
+            margin-top: 5px;
+        }
+
+        .progress-bar {
+            background: #ecf0f1;
+            height: 20px;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #27ae60, #2ecc71);
+            transition: width 0.5s;
+            border-radius: 10px;
+        }
+
+        .question-number {
+            text-align: center;
+            font-size: 1.2em;
+            color: #7f8c8d;
+            margin-bottom: 10px;
+        }
+
+        .feedback {
+            text-align: center;
+            padding: 20px;
+            border-radius: 15px;
+            margin: 20px 0;
+            font-size: 1.5em;
+            font-weight: bold;
+            display: none;
+        }
+
+        .feedback.correct {
+            background: #d5f5e3;
+            color: #27ae60;
+            display: block;
+        }
+
+        .feedback.wrong {
+            background: #fadbd8;
+            color: #e74c3c;
+            display: block;
+        }
+
+        .result-card {
+            text-align: center;
+        }
+
+        .score-display {
+            font-size: 5em;
+            color: #f39c12;
+            text-shadow: 3px 3px 0 #e74c3c;
+        }
+
+        .score-label {
+            font-size: 1.5em;
+            color: #7f8c8d;
+        }
+
+        .wrong-answers {
+            margin-top: 30px;
+            text-align: left;
+        }
+
+        .wrong-answers h3 {
+            color: #e74c3c;
+            margin-bottom: 15px;
+        }
+
+        .wrong-item {
+            background: #fadbd8;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+        }
+
+        .progress-text {
+            text-align: center;
+            color: #7f8c8d;
+            margin-top: 15px;
+            font-size: 1.1em;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .confetti {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            animation: fall 3s linear forwards;
+            z-index: 99;
+        }
+
+        @keyframes fall {
+            to {
+                transform: translateY(100vh) rotate(720deg);
+                opacity: 0;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.8em;
+            }
+            
+            .char-display {
+                font-size: 5em;
+            }
+            
+            .options-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .card {
+                padding: 25px;
+            }
+            
+            .mode-btn {
+                padding: 15px 25px;
+                font-size: 1.1em;
+                min-width: 120px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎈 生字学习乐园 🎈</h1>
+        </div>
+
+        <div class="mode-selector">
+            <button class="mode-btn preview-mode" onclick="switchMode('preview')">📚 预习模式</button>
+            <button class="mode-btn learn-mode" onclick="switchMode('learn')">📖 学习模式</button>
+            <button class="mode-btn practice-mode" onclick="switchMode('practice')">✏️ 练习模式</button>
+        </div>
+
+        <div id="preview-container" class="card">
+            <div class="progress-text">预习进度：<span id="preview-progress">1</span> / <span id="preview-total">20</span></div>
+            <div class="char-display" id="preview-char">晨</div>
+            
+            <div class="section-title">🔤 请选择正确的拼音</div>
+            <div class="options-grid" id="pinyin-options"></div>
+            
+            <div class="section-title">🏷️ 请选择正确的部首</div>
+            <div class="options-grid" id="radical-options"></div>
+            
+            <button class="next-btn" id="preview-next" onclick="nextPreviewChar()" disabled>下一个 ➡️</button>
+        </div>
+
+        <div id="learn-container" class="card hidden">
+            <div class="char-display" id="learn-char">晨</div>
+            
+            <div class="learn-info">
+                <div class="info-row">
+                    <div class="info-item">
+                        <div class="info-label">拼音</div>
+                        <div class="info-value" id="learn-pinyin">chén</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">部首</div>
+                        <div class="info-value" id="learn-radical">日</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">笔画</div>
+                        <div class="info-value" id="learn-strokes">11画</div>
+                    </div>
+                </div>
+                <div class="words-list">
+                    <div class="section-title" style="color:white; margin-top:0;">📝 常用组词</div>
+                    <div id="learn-words"></div>
+                </div>
+            </div>
+            
+            <button class="action-btn" onclick="nextLearnChar()">🌟 我学会了！下一个</button>
+        </div>
+
+        <div id="practice-container" class="card hidden">
+            <div class="question-number">第 <span id="current-question">1</span> / 10 题</div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="practice-progress" style="width: 10%"></div>
+            </div>
+            
+            <div class="section-title" id="question-type">🔤 请选择正确的拼音</div>
+            <div class="char-display" id="practice-char">晨</div>
+            <div class="options-grid" id="practice-options"></div>
+            
+            <div class="feedback" id="practice-feedback"></div>
+            <button class="next-btn" id="practice-next" onclick="nextPracticeQuestion()" style="display:none;">下一题 ➡️</button>
+        </div>
+
+        <div id="result-container" class="card hidden">
+            <div class="result-card">
+                <h2 style="color: #e74c3c; font-size: 2em; margin-bottom: 20px;">🎉 练习完成！🎉</h2>
+                <div class="score-label">你的得分</div>
+                <div class="score-display"><span id="final-score">0</span>/10</div>
+                
+                <div class="wrong-answers" id="wrong-answers-section">
+                    <h3>❌ 错题回顾</h3>
+                    <div id="wrong-answers-list"></div>
+                </div>
+                
+                <button class="action-btn" onclick="restartPractice()">🔄 重新挑战</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="success-overlay" id="success-overlay">
+        <div class="success-content">
+            <div class="stars">⭐⭐⭐</div>
+            <h2>闯关成功！</h2>
+            <p style="font-size: 1.3em; color: #7f8c8d; margin-bottom: 20px;">太棒了！全部答对！</p>
+            <button class="action-btn" onclick="closeSuccess()">继续学习 🚀</button>
+        </div>
+    </div>
+
+    <script>
+        const vocabulary = [
+            { char: '晨', pinyin: 'chén', radical: '日', strokes: 11, words: [['早晨', '一天开始的时候'], ['清晨', '日出前后的时间'], ['晨光', '早晨的阳光']], distractPinyin: ['wǔ', 'yǐ'], distractRadical: ['火', '山'] },
+            { char: '荒', pinyin: 'huāng', radical: '艹', strokes: 9, words: [['荒野', '长满野草的地方'], ['荒凉', '冷清没有人烟'], ['荒地', '没有耕种的土地']], distractPinyin: ['huáng', 'máng'], distractRadical: ['亠', '冖'] },
+            { char: '笛', pinyin: 'dí', radical: '竹', strokes: 11, words: [['笛子', '一种竹制乐器'], ['风笛', '西方的管乐器'], ['汽笛', '轮船或火车的发声器']], distractPinyin: ['yóu', 'zhú'], distractRadical: ['由', '艹'] },
+            { char: '舞', pinyin: 'wǔ', radical: '夕', strokes: 14, words: [['跳舞', '伴随音乐摆动身体'], ['舞蹈', '一种艺术表演形式'], ['舞台', '演员表演的地方']], distractPinyin: ['wǔn', 'chén'], distractRadical: ['艹', '丿'] },
+            { char: '功', pinyin: 'gōng', radical: '力', strokes: 5, words: [['功夫', '做事花费的时间精力'], ['成功', '达到目标'], ['功劳', '做出的贡献']], distractPinyin: ['gòng', 'lì'], distractRadical: ['工', '又'] },
+            { char: '静', pinyin: 'jìng', radical: '青', strokes: 14, words: [['安静', '没有声音吵闹'], ['平静', '心情安稳'], ['静止', '停止不动']], distractPinyin: ['jīng', 'qīng'], distractRadical: ['争', '立'] },
+            { char: '装', pinyin: 'zhuāng', radical: '衣', strokes: 12, words: [['服装', '穿的衣服'], ['装饰', '打扮美化'], ['假装', '故意做出的样子']], distractPinyin: ['zuāng', 'yī'], distractRadical: ['壮', '丬'] },
+            { char: '影', pinyin: 'yǐng', radical: '彡', strokes: 15, words: [['影子', '光线挡住形成的暗影'], ['电影', '银幕上的画面'], ['影响', '对别人产生的作用']], distractPinyin: ['jǐng', 'yǎn'], distractRadical: ['景', '日'] },
+            { char: '落', pinyin: 'luò', radical: '艹', strokes: 12, words: [['落叶', '从树上掉下来的叶子'], ['落下', '从高处掉下'], ['落后', '进度比别人慢']], distractPinyin: ['là', 'luō'], distractRadical: ['洛', '氵'] },
+            { char: '野', pinyin: 'yě', radical: '里', strokes: 11, words: [['野外', '郊外没人的地方'], ['野生', '自然生长的'], ['原野', '广阔的草地']], distractPinyin: ['yǎ', 'lǐ'], distractRadical: ['予', '里'] },
+            { char: '猜', pinyin: 'cāi', radical: '犭', strokes: 11, words: [['猜测', '猜想推测'], ['猜谜', '回答谜语'], ['猜想', '心里的推测']], distractPinyin: ['qīng', 'cǎi'], distractRadical: ['青', '犬'] },
+            { char: '扬', pinyin: 'yáng', radical: '扌', strokes: 6, words: [['飘扬', '在空中随风摆动'], ['表扬', '赞美夸奖'], ['飞扬', '向上飘起']], distractPinyin: ['yǎng', 'tī'], distractRadical: ['杨', '木'] },
+            { char: '够', pinyin: 'gòu', radical: '夕', strokes: 11, words: [['足够', '数量充足'], ['能够', '有能力做'], ['不够', '数量还缺少']], distractPinyin: ['gōu', 'duō'], distractRadical: ['句', '口'] },
+            { char: '楚', pinyin: 'chǔ', radical: '木', strokes: 13, words: [['清楚', '明白易懂'], ['楚国', '古代的国家'], ['痛楚', '痛苦难过']], distractPinyin: ['chǔ', 'lín'], distractRadical: ['林', '疋'] },
+            { char: '凤', pinyin: 'fèng', radical: '几', strokes: 4, words: [['凤凰', '传说中的神鸟'], ['龙凤', '吉祥的象征'], ['凤梨', '一种水果']], distractPinyin: ['fēng', 'jī'], distractRadical: ['又', '风'] },
+            { char: '洁', pinyin: 'jié', radical: '氵', strokes: 9, words: [['干净', '没有灰尘脏物'], ['清洁', '打扫干净'], ['洁白', '纯白没有污点']], distractPinyin: ['jí', 'shuǐ'], distractRadical: ['吉', '士'] },
+            { char: '暖', pinyin: 'nuǎn', radical: '日', strokes: 13, words: [['温暖', '不冷也不热'], ['暖和', '温度适宜'], ['暖气', '取暖的设备']], distractPinyin: ['nǎn', 'ài'], distractRadical: ['爰', '日'] },
+            { char: '惜', pinyin: 'xī', radical: '忄', strokes: 11, words: [['可惜', '令人惋惜'], ['珍惜', '爱护重视'], ['爱惜', '珍惜不浪费']], distractPinyin: ['xí', 'xīn'], distractRadical: ['昔', '心'] },
+            { char: '肯', pinyin: 'kěn', radical: '月', strokes: 8, words: [['肯定', '确定不怀疑'], ['不肯', '不愿意'], ['中肯', '说到重点']], distractPinyin: ['kēn', 'zhǐ'], distractRadical: ['止', '月'] },
+            { char: '诚', pinyin: 'chéng', radical: '讠', strokes: 8, words: [['诚实', '说真话不撒谎'], ['真诚', '真心实意'], ['忠诚', '忠心不二']], distractPinyin: ['chén', 'yán'], distractRadical: ['成', '言'] }
+        ];
+
+        let currentMode = 'preview';
+        let previewIndex = 0;
+        let pinyinCorrect = false;
+        let radicalCorrect = false;
+        let practiceQuestions = [];
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let wrongAnswers = [];
+
+        function init() {
+            switchMode('preview');
+            loadPreviewChar();
+        }
+
+        function switchMode(mode) {
+            currentMode = mode;
+            document.getElementById('preview-container').classList.add('hidden');
+            document.getElementById('learn-container').classList.add('hidden');
+            document.getElementById('practice-container').classList.add('hidden');
+            document.getElementById('result-container').classList.add('hidden');
+
+            document.querySelectorAll('.mode-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelector(`.${mode}-mode`).classList.add('active');
+
+            if (mode === 'preview') {
+                document.getElementById('preview-container').classList.remove('hidden');
+                loadPreviewChar();
+            } else if (mode === 'learn') {
+                document.getElementById('learn-container').classList.remove('hidden');
+                loadLearnChar();
+            } else if (mode === 'practice') {
+                document.getElementById('practice-container').classList.remove('hidden');
+                startPractice();
+            }
+        }
+
+        function shuffle(array) {
+            return [...array].sort(() => Math.random() - 0.5);
+        }
+
+        function loadPreviewChar() {
+            const char = vocabulary[previewIndex];
+            document.getElementById('preview-char').textContent = char.char;
+            document.getElementById('preview-progress').textContent = previewIndex + 1;
+            document.getElementById('preview-total').textContent = vocabulary.length;
+            
+            pinyinCorrect = false;
+            radicalCorrect = false;
+            document.getElementById('preview-next').disabled = true;
+
+            const pinyinOptions = shuffle([char.pinyin, ...char.distractPinyin]);
+            const pinyinContainer = document.getElementById('pinyin-options');
+            pinyinContainer.innerHTML = pinyinOptions.map(p => 
+                `<button class="option-btn" onclick="selectPinyin('${p}', '${char.pinyin}', this)">${p}</button>`
+            ).join('');
+
+            const radicalOptions = shuffle([char.radical, ...char.distractRadical]);
+            const radicalContainer = document.getElementById('radical-options');
+            radicalContainer.innerHTML = radicalOptions.map(r => 
+                `<button class="option-btn" onclick="selectRadical('${r}', '${char.radical}', this)">${r}</button>`
+            ).join('');
+        }
+
+        function selectPinyin(selected, correct, btn) {
+            document.querySelectorAll('#pinyin-options .option-btn').forEach(b => b.classList.add('disabled'));
+            
+            if (selected === correct) {
+                btn.classList.add('correct');
+                pinyinCorrect = true;
+                checkPreviewComplete();
+            } else {
+                btn.classList.add('wrong');
+            }
+        }
+
+        function selectRadical(selected, correct, btn) {
+            document.querySelectorAll('#radical-options .option-btn').forEach(b => b.classList.add('disabled'));
+            
+            if (selected === correct) {
+                btn.classList.add('correct');
+                radicalCorrect = true;
+                checkPreviewComplete();
+            } else {
+                btn.classList.add('wrong');
+            }
+        }
+
+        function checkPreviewComplete() {
+            if (pinyinCorrect && radicalCorrect) {
+                setTimeout(() => {
+                    showSuccessAnimation();
+                }, 300);
+            }
+        }
+
+        function showSuccessAnimation() {
+            createConfetti();
+            document.getElementById('success-overlay').style.display = 'flex';
+        }
+
+        function createConfetti() {
+            const colors = ['#ff6b6b', '#4ecdc4', '#f39c12', '#a29bfe', '#27ae60'];
+            for (let i = 0; i < 50; i++) {
+                const confetti = document.createElement('div');
+                confetti.className = 'confetti';
+                confetti.style.left = Math.random() * 100 + 'vw';
+                confetti.style.background = colors[Math.floor(Math.random() * colors.length)];
+                confetti.style.animationDelay = Math.random() * 2 + 's';
+                document.body.appendChild(confetti);
+                setTimeout(() => confetti.remove(), 3000);
+            }
+        }
+
+        function closeSuccess() {
+            document.getElementById('success-overlay').style.display = 'none';
+            document.getElementById('preview-next').disabled = false;
+        }
+
+        function nextPreviewChar() {
+            previewIndex = (previewIndex + 1) % vocabulary.length;
+            loadPreviewChar();
+        }
+
+        function loadLearnChar() {
+            const randomIndex = Math.floor(Math.random() * vocabulary.length);
+            const char = vocabulary[randomIndex];
+            
+            document.getElementById('learn-char').textContent = char.char;
+            document.getElementById('learn-pinyin').textContent = char.pinyin;
+            document.getElementById('learn-radical').textContent = char.radical;
+            document.getElementById('learn-strokes').textContent = char.strokes + '画';
+            
+            const wordsContainer = document.getElementById('learn-words');
+            wordsContainer.innerHTML = char.words.map(w => `
+                <div class="word-item">
+                    <div class="word-main">${w[0]}</div>
+                    <div class="word-desc">—— ${w[1]}</div>
+                </div>
+            `).join('');
+        }
+
+        function nextLearnChar() {
+            loadLearnChar();
+        }
+
+        function startPractice() {
+            practiceQuestions = [];
+            currentQuestionIndex = 0;
+            score = 0;
+            wrongAnswers = [];
+
+            const types = ['pinyin', 'radical', 'word'];
+            const shuffledVocab = shuffle(vocabulary).slice(0, 10);
+
+            shuffledVocab.forEach((char, i) => {
+                const type = types[i % 3];
+                practiceQuestions.push({
+                    char: char,
+                    type: type
+                });
+            });
+
+            loadPracticeQuestion();
+        }
+
+        function loadPracticeQuestion() {
+            const q = practiceQuestions[currentQuestionIndex];
+            const char = q.char;
+
+            document.getElementById('current-question').textContent = currentQuestionIndex + 1;
+            document.getElementById('practice-progress').style.width = ((currentQuestionIndex + 1) * 10) + '%';
+            document.getElementById('practice-char').textContent = char.char;
+            document.getElementById('practice-feedback').style.display = 'none';
+            document.getElementById('practice-next').style.display = 'none';
+
+            let options, title, correctAnswer;
+
+            if (q.type === 'pinyin') {
+                title = '🔤 请选择正确的拼音';
+                correctAnswer = char.pinyin;
+                options = shuffle([char.pinyin, ...char.distractPinyin]);
+            } else if (q.type === 'radical') {
+                title = '🏷️ 请选择正确的部首';
+                correctAnswer = char.radical;
+                options = shuffle([char.radical, ...char.distractRadical]);
+            } else {
+                title = '📝 请选择正确的组词';
+                const correctWord = char.words[0][0];
+                correctAnswer = correctWord;
+                const distractWords = vocabulary
+                    .filter(c => c.char !== char.char)
+                    .slice(0, 2)
+                    .map(c => c.words[0][0]);
+                options = shuffle([correctWord, ...distractWords]);
+            }
+
+            document.getElementById('question-type').textContent = title;
+            const optionsContainer = document.getElementById('practice-options');
+            optionsContainer.innerHTML = options.map(opt => 
+                `<button class="option-btn" onclick="selectPractice('${opt}', '${correctAnswer}', '${char.char}', this)">${opt}</button>`
+            ).join('');
+        }
+
+        function selectPractice(selected, correct, char, btn) {
+            document.querySelectorAll('#practice-options .option-btn').forEach(b => b.classList.add('disabled'));
+
+            const feedback = document.getElementById('practice-feedback');
+            
+            if (selected === correct) {
+                btn.classList.add('correct');
+                feedback.className = 'feedback correct';
+                feedback.textContent = '✅ 正确！太棒了！';
+                score++;
+            } else {
+                btn.classList.add('wrong');
+                feedback.className = 'feedback wrong';
+                feedback.textContent = `❌ 错误！正确答案是：${correct}`;
+                wrongAnswers.push({
+                    char: char,
+                    selected: selected,
+                    correct: correct
+                });
+            }
+
+            document.getElementById('practice-next').style.display = 'block';
+        }
+
+        function nextPracticeQuestion() {
+            currentQuestionIndex++;
+            
+            if (currentQuestionIndex >= 10) {
+                showResults();
+            } else {
+                loadPracticeQuestion();
+            }
+        }
+
+        function showResults() {
+            document.getElementById('practice-container').classList.add('hidden');
+            document.getElementById('result-container').classList.remove('hidden');
+            document.getElementById('final-score').textContent = score;
+
+            const wrongSection = document.getElementById('wrong-answers-section');
+            const wrongList = document.getElementById('wrong-answers-list');
+
+            if (wrongAnswers.length === 0) {
+                wrongSection.style.display = 'none';
+            } else {
+                wrongSection.style.display = 'block';
+                wrongList.innerHTML = wrongAnswers.map(w => `
+                    <div class="wrong-item">
+                        <strong>${w.char}</strong>：你选了「${w.selected}」，正确是「${w.correct}」
+                    </div>
+                `).join('');
+            }
+
+            if (score === 10) {
+                createConfetti();
+            }
+        }
+
+        function restartPractice() {
+            document.getElementById('result-container').classList.add('hidden');
+            document.getElementById('practice-container').classList.remove('hidden');
+            startPractice();
+        }
+
+        window.onload = function() {
+            console.log('页面加载完成，初始化应用...');
+            init();
+        };
+
+        function testClick() {
+            console.log('点击测试成功！');
+            alert('交互功能正常！');
+        }
+    </script>
+</body>
+</html>
